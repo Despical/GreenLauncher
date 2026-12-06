@@ -98,7 +98,8 @@ export interface GameAccount {
   kind?: 'microsoft' | 'offline'
 }
 
-export interface AccountCape { id: string; name: string; source: 'minecraft' | 'optifine'; image: string; active: boolean }
+export interface OfflineSkin { id: string; name: string; image: string; active: boolean; addedAt: string }
+export interface AccountCape { id: string; name: string; source: 'minecraft' | 'optifine' | 'popular' | 'custom'; image: string; active: boolean }
 
 export interface LauncherState {
   settings: LauncherSettings
@@ -229,9 +230,9 @@ export interface LauncherApi {
   readHeroBackground(id: string, thumbnail?: boolean): Promise<string | null>
   saveProfile(profile: Omit<LauncherProfile, 'id' | 'createdAt'> & { id?: string }): Promise<LauncherState>
   cloneProfile(id: string): Promise<{ state: LauncherState; profileId: string }>
-  exportProfile(id: string): Promise<string | null>
   getAccountProfiles(accountId: string): Promise<LauncherProfile[]>
   importProfileFromAccount(id: string): Promise<{ state: LauncherState; profileId: string }>
+  exportProfile(id: string): Promise<string | null>
   importProfile(path?: string): Promise<{ state: LauncherState; profileId: string } | null>
   repairProfile(id: string): Promise<LauncherState>
   chooseProfileCover(): Promise<string | null>
@@ -247,6 +248,15 @@ export interface LauncherApi {
   signIn(): Promise<LauncherState>
   signOut(id: string): Promise<LauncherState>
   getAccountSkin(id: string): Promise<string | null>
+  getOfflineSkins(id: string): Promise<OfflineSkin[]>
+  addOfflineSkin(id: string, source: { kind: 'file' } | { kind: 'username'; name: string }): Promise<OfflineSkin[] | null>
+  getOfflineDefaultSkin(id: string): Promise<string | null>
+  addOfflineCape(id: string, source: { kind: 'file' } | { kind: 'username'; name: string }): Promise<{ capes: AccountCape[]; added: string[] } | null>
+  removeOfflineCape(id: string, capeId: string): Promise<AccountCape[]>
+  getOfflineCape(id: string): Promise<string | null>
+  setOfflineCape(id: string, capeId: string): Promise<string>
+  selectOfflineSkin(id: string, skinId: string | null): Promise<OfflineSkin[]>
+  removeOfflineSkin(id: string, skinId: string): Promise<OfflineSkin[]>
   getAccountCapes(id: string): Promise<AccountCape[]>
   setAccountCape(id: string, capeId: string): Promise<AccountCape[]>
   getRunningInstances(): Promise<RunningInstance[]>

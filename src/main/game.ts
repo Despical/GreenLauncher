@@ -13,7 +13,7 @@ import { CustomClientIcons } from './custom-client-icons'
 import { saveMinecraftServerPreference } from './server-preference'
 import { minecraftWindowSize, saveMinecraftWindowPreference } from './game-window'
 import { offlineAccount } from './offline-account'
-import type { ServerJoinPreference } from '../shared/types'
+import type { GameAccount, ServerJoinPreference } from '../shared/types'
 import {
   DEFAULT_RUNTIME_ALL_URL,
   createDefaultNodeInstallRuntime,
@@ -76,6 +76,7 @@ export class GameService {
   private quitWhenGamesClose = false
   private hiddenForGames = false
   private get running(): boolean { return this.sessions.size > 0 }
+  prepareOfflineSkin: (account: GameAccount, gamePath: string, minecraftVersion: string, writeFiles: boolean) => Promise<string[]> = async () => []
 
   constructor(
     private readonly store: LauncherStore,
@@ -676,6 +677,9 @@ export class GameService {
         return (activeProfile ? this.store.gamePath(activeProfile) : join(this.store.dataPath, 'standalone', session.versionId)) === gamePath
       })
       if (!sharedGameRunning) saveMinecraftWindowPreference(gamePath, profile.fullscreen === true)
+      // Appearance problems must never prevent the game from starting.
+      let appearanceArgs: string[] = []
+      try { appearanceArgs = await this.prepareOfflineSkin(account, gamePath, version.minecraftVersion || profile.versionId, !sharedGameRunning) } catch (error) { console.warn('Could not prepare the offline appearance:', message(error)) }
       if (serverAddress && serverPreference) saveMinecraftServerPreference(gamePath, serverAddress, serverPreference)
       let gpu: string[] = []
       try {
@@ -686,7 +690,7 @@ export class GameService {
         }
       } catch { /* Optional diagnostics must not prevent a game launch. */ }
       const memory = profileMemory(profile, state.settings)
-      const extraJVMArgs = [...(profile.jvmArgs?.trim() ? parseJvmArgs(profile.jvmArgs) : []), ...permGenArgument(profile, javaInfo?.majorVersion)]
+      const extraJVMArgs = [...(profile.jvmArgs?.trim() ? parseJvmArgs(profile.jvmArgs) : []), ...permGenArgument(profile, javaInfo?.majorVersion), ...appearanceArgs]
       const display = screen.getDisplayMatching(BrowserWindow.getFocusedWindow()?.getBounds() ?? BrowserWindow.getAllWindows()[0]?.getBounds() ?? screen.getPrimaryDisplay().bounds)
       const windowSize = minecraftWindowSize(profile, display.workAreaSize)
       const process = await launch({

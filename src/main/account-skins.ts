@@ -17,9 +17,16 @@ export class AccountSkins {
   private results = new Map<string, CachedSkin>()
   private pruning: Promise<void> | null = null
 
-  constructor(private readonly directory: string, private readonly updated: (account: GameAccount, skin: string | null) => void = () => {}) {}
+  constructor(private readonly directory: string, private readonly updated: (account: GameAccount, skin: string | null) => void = () => {}, private readonly local: (account: GameAccount) => string | null = () => null) {}
 
-  get(account: GameAccount): Promise<string | null> {
+  // Public skin of a Minecraft username, used to copy it into an offline skin library.
+  async lookup(name: string): Promise<Buffer | null> {
+    return this.download({ id: '', name, homeAccountId: '', kind: 'offline' })
+  }
+
+  get(account: GameAccount, publicOnly = false): Promise<string | null> {
+    const chosen = publicOnly ? null : this.local(account)
+    if (chosen) return Promise.resolve(chosen)
     const key = createHash('sha256').update(`${account.kind ?? 'microsoft'}:${account.id}:${account.name.toLowerCase()}:${account.skinUrl ?? ''}`).digest('hex')
     const cached = this.results.get(key)
     if (cached) {

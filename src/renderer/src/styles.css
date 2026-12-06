@@ -916,6 +916,31 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
 .cape-apply-row .cape-apply-button:disabled { border-color: #46534b; background: #334239; color: #aab9ad; cursor: default; }
 .cape-view-switch button:focus-visible, .skin-preview-actions button:focus-visible { outline: 2px solid #a1dda2; outline-offset: -2px; }
 .skin-capes .skin-capes-note { margin-top: 14px; }
+.offline-skin-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.offline-skin-add > .heading-action, .offline-skin-add form .heading-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; font-size: 13px; }
+.offline-skin-add > .heading-action { flex: 1 1 0; white-space: nowrap; }
+.offline-skin-add form { display: flex; flex: 1 1 100%; gap: 8px; min-width: 0; }
+.offline-skin-add input { flex: 1; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #46515b; border-radius: 6px; background: #1b2022; color: #e2ebef; font-size: 13px; }
+.offline-skin-item { position: relative; display: flex; min-width: 0; }
+.offline-skin-item .cape-card { flex: 1; }
+.offline-skin-thumb { display: grid; place-items: center; width: 56px; height: 112px; color: #87928c; }
+.offline-skin-figure { display: block; width: 56px; height: 112px; image-rendering: pixelated; }
+.offline-skin-remove { position: absolute; top: 6px; left: 6px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid #46515b; border-radius: 5px; background: #1b2022; color: #c9d5db; line-height: 0; opacity: 0; transition: opacity .15s, background .15s; }
+.offline-skin-remove svg { display: block; flex: none; }
+.offline-skin-item:hover .offline-skin-remove, .offline-skin-remove:focus-visible { opacity: 1; }
+.offline-skin-remove:hover { background: #4a2d2d; color: #ffd6d6; }
+.offline-skin-remove:focus-visible { outline: 2px solid #a1dda2; outline-offset: 1px; }
+.offline-skin-confirm { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px solid #7a4646; border-radius: 6px; background: rgba(24, 27, 29, .96); text-align: center; }
+.offline-skin-confirm strong { font-size: 13px; color: #f1dede; }
+.offline-skin-confirm > span { max-width: 100%; overflow: hidden; color: #aabcc7; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.offline-skin-confirm div { display: flex; gap: 6px; margin-top: 6px; }
+.offline-skin-confirm button { min-height: 32px; padding: 0 12px; border: 1px solid #46515b; border-radius: 5px; background: #26282b; color: #e2ebef; font-size: 12px; font-weight: 650; }
+.offline-skin-confirm button:hover { background: #303b33; }
+.offline-skin-confirm button.danger { border-color: #8a4a4a; background: #5a2f2f; color: #ffe3e3; }
+.offline-skin-confirm button.danger:hover { background: #703838; }
+.offline-skin-confirm button:focus-visible { outline: 2px solid #a1dda2; outline-offset: 1px; }
+.offline-skin-remove:hover { background: #4a2d2d; color: #ffd6d6; }
+.offline-skin-remove:focus-visible { outline: 2px solid #a1dda2; outline-offset: 1px; }
 .account-page-details { display: flex; flex-direction: column; padding: 22px 25px 29px; }
 .account-details-tabs { display: flex; gap: 5px; padding: 3px; border: 1px solid #354553; border-radius: 8px; background: #111a22; }
 .account-details-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 5px; background: transparent; color: #aebec9; font-size: 14px; font-weight: 650; transition: background .15s, color .15s; }
