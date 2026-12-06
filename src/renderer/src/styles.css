@@ -916,6 +916,31 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
 .cape-apply-row .cape-apply-button:disabled { border-color: #46534b; background: #334239; color: #aab9ad; cursor: default; }
 .cape-view-switch button:focus-visible, .skin-preview-actions button:focus-visible { outline: 2px solid #a1dda2; outline-offset: -2px; }
 .skin-capes .skin-capes-note { margin-top: 14px; }
+.offline-skin-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.offline-skin-add > .heading-action, .offline-skin-add form .heading-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; font-size: 13px; }
+.offline-skin-add > .heading-action { flex: 1 1 0; white-space: nowrap; }
+.offline-skin-add form { display: flex; flex: 1 1 100%; gap: 8px; min-width: 0; }
+.offline-skin-add input { flex: 1; min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #46515b; border-radius: 6px; background: #1b2022; color: #e2ebef; font-size: 13px; }
+.offline-skin-item { position: relative; display: flex; min-width: 0; }
+.offline-skin-item .cape-card { flex: 1; }
+.offline-skin-thumb { display: grid; place-items: center; width: 56px; height: 112px; color: #87928c; }
+.offline-skin-figure { display: block; width: 56px; height: 112px; image-rendering: pixelated; }
+.offline-skin-remove { position: absolute; top: 6px; left: 6px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid #46515b; border-radius: 5px; background: #1b2022; color: #c9d5db; line-height: 0; opacity: 0; transition: opacity .15s, background .15s; }
+.offline-skin-remove svg { display: block; flex: none; }
+.offline-skin-item:hover .offline-skin-remove, .offline-skin-remove:focus-visible { opacity: 1; }
+.offline-skin-remove:hover { background: #4a2d2d; color: #ffd6d6; }
+.offline-skin-remove:focus-visible { outline: 2px solid #a1dda2; outline-offset: 1px; }
+.offline-skin-confirm { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; border: 1px solid #7a4646; border-radius: 6px; background: rgba(24, 27, 29, .96); text-align: center; }
+.offline-skin-confirm strong { font-size: 13px; color: #f1dede; }
+.offline-skin-confirm > span { max-width: 100%; overflow: hidden; color: #aabcc7; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.offline-skin-confirm div { display: flex; gap: 6px; margin-top: 6px; }
+.offline-skin-confirm button { min-height: 32px; padding: 0 12px; border: 1px solid #46515b; border-radius: 5px; background: #26282b; color: #e2ebef; font-size: 12px; font-weight: 650; }
+.offline-skin-confirm button:hover { background: #303b33; }
+.offline-skin-confirm button.danger { border-color: #8a4a4a; background: #5a2f2f; color: #ffe3e3; }
+.offline-skin-confirm button.danger:hover { background: #703838; }
+.offline-skin-confirm button:focus-visible { outline: 2px solid #a1dda2; outline-offset: 1px; }
+.offline-skin-remove:hover { background: #4a2d2d; color: #ffd6d6; }
+.offline-skin-remove:focus-visible { outline: 2px solid #a1dda2; outline-offset: 1px; }
 .account-page-details { display: flex; flex-direction: column; padding: 22px 25px 29px; }
 .account-details-tabs { display: flex; gap: 5px; padding: 3px; border: 1px solid #354553; border-radius: 8px; background: #111a22; }
 .account-details-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 5px; background: transparent; color: #aebec9; font-size: 14px; font-weight: 650; transition: background .15s, color .15s; }
@@ -1235,3 +1260,29 @@ body .empty-state, body .library-empty, body .profile-empty, body .account-page-
 .modal-actions { justify-content: flex-end; }
 /* Stop decorative work while another app or the game has focus. */
 body.launcher-backgrounded *, body.launcher-backgrounded *::before, body.launcher-backgrounded *::after { animation-play-state: paused !important; }
+
+.profile-import-button svg:last-child { margin-left: 1px; }
+.profile-import-menu { width: 280px; }
+.profile-import-menu button { align-items: flex-start; min-height: 52px; padding: 8px 10px; }
+.profile-import-menu button svg { margin-top: 2px; flex: none; }
+.profile-import-menu button span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-import-menu button small { color: #9fb2c0; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.import-profile-dialog { width: min(560px, calc(100vw - 40px)); }
+.import-account-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+.import-account-list > button, .import-source-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #46515b; border-radius: 8px; background: #26282b; color: #e2ebef; text-align: left; }
+.import-account-list > button:hover { border-color: #78b984; background: #303b33; }
+.import-account-list > button:focus-visible, .import-source-row button:focus-visible { outline: 2px solid #a1dda2; outline-offset: 2px; }
+.import-account-list > button .account-identity, .import-source-row .account-identity { flex: 1; min-width: 0; }
+.import-source-row { margin-bottom: 14px; }
+.import-source-row button { min-height: 32px; padding: 0 11px; border: 1px solid #46515b; border-radius: 6px; background: #1b2022; color: #e2ebef; font-size: 12px; font-weight: 650; }
+.import-source-row button:hover { background: #303b33; }
+.import-profile-grid { max-height: 300px; overflow-y: auto; padding: 2px; }
+.import-profile-grid .cape-card-art { height: 96px; }
+.import-profile-icon { display: grid; place-items: center; width: 56px; height: 56px; }
+.import-profile-icon > img, .import-profile-icon > svg, .import-profile-icon > .profile-loader-icon { width: 56px; height: 56px; object-fit: contain; }
+.import-profile-icon .profile-loader-icon[data-loader="none"] img { image-rendering: pixelated; }
+.import-profile-note { margin: 14px 0 0; color: #aabcc7; font-size: 12px; line-height: 1.5; }
+.import-profile-dialog .skin-capes-empty { display: flex; align-items: center; gap: 8px; }
+.offline-skin-item .cape-card-label strong { padding-right: 0; }
+.skin-capes-subheading { margin: 22px 0 12px; }
+.skin-capes-subheading h4 { margin: 0; color: #b6c9d3; font-size: 13px; font-weight: 650; }

@@ -103,8 +103,22 @@ export class ProfilePackages {
     return { type: profile.modLoader, version }
   }
 
-  async clone(id: string): Promise<{ state: LauncherState; profileId: string }> {
-    const owner = this.store.get().selectedAccountId, profile = this.profile(id), stage = this.stage()
+  // Profiles of other launcher accounts are listed for import; their own accounts keep them.
+  profilesOf(accountId: string): LauncherProfile[] {
+    if (!this.store.get().accounts.some(item => item.id === accountId)) throw new Error('Hesap bulunamadı.')
+    return this.store.allProfiles().filter(item => item.accountId === accountId)
+  }
+
+  async importFromAccount(id: string): Promise<{ state: LauncherState; profileId: string }> {
+    const current = this.store.get().selectedAccountId
+    const source = this.store.allProfiles().find(item => item.id === id)
+    if (!source || !current || source.accountId === current) throw new Error('Profil bulunamadı.')
+    return this.clone(id, source)
+  }
+
+  async clone(id: string, foreign?: LauncherProfile): Promise<{ state: LauncherState; profileId: string }> {
+    const owner = this.store.get().selectedAccountId, profile = foreign ?? this.profile(id), stage = this.stage()
+    if (foreign && this.game.getRunningInstances().some(item => item.profileId === id)) throw new Error('Bu işlem için önce profilin açık oyununu kapatın.')
     try {
       const files = await this.files(profile)
       for (const [index, file] of files.entries()) {
@@ -112,7 +126,7 @@ export class ProfilePackages {
         const target = safePath(stage, file.path); mkdirSync(dirname(target), { recursive: true }); await copyFile(file.source, target)
       }
       if (owner !== this.store.get().selectedAccountId) throw new Error('Hesap değişti. İşlemi yeniden başlatın.')
-      return await this.commit({ ...profile, name: this.name(`${profile.name} kopyası`), gameDirectory: '' }, stage, profile.modLoaderVersion)
+      return await this.commit({ ...profile, name: this.name(foreign ? profile.name : `${profile.name} kopyası`), gameDirectory: '', ...(foreign ? { accountOverride: false, launchAccountId: undefined } : {}) }, stage, profile.modLoaderVersion)
     } finally { await rm(stage, { recursive: true, force: true }) }
   }
 

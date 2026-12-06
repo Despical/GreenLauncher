@@ -7,12 +7,16 @@ import { WorldService } from './worlds'
 import { NsisUpdater } from 'electron-updater'
 import { LauncherUpdater } from './updater'
 import { PortableUpdateTransport, confirmUpdate, installedUpdateReceipt } from './portable-updater'
-import type { ServerJoinPreference, ResourcePackPolicy } from '../shared/types'
+import type { ServerJoinPreference, ResourcePackPolicy, GameAccount } from '../shared/types'
 import { clipboard, app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell, Tray } from 'electron'
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { AccountService } from './auth'
 import { AccountSkins } from './account-skins'
+import { OfflineSkins } from './offline-skins'
+import { SkinServer, InjectorAgent } from './skin-server'
+import { PopularCapes, CapeLibrary } from './offline-capes'
 import { AccountCapes } from './account-capes'
 import { parseShortcut, shortcutArguments } from './shortcuts'
 import { appId, configureWindows, executable, navigationArgument, navigationItems, persistentIcon } from './windows-integration'
@@ -207,11 +211,20 @@ else {
       }
     })
     const accountService = new AccountService(store)
+    const offlineSkins = new OfflineSkins(join(store.dataPath, 'offline-skins'), account => { void accountSkins.get(account).then(skin => send('launcher:skinUpdated', { accountId: account.id, skin })).catch(() => {}) })
     const accountSkins = new AccountSkins(join(store.dataPath, 'skin-cache'), (account, skin) => {
       const current = store.get().accounts.find(item => item.id === account.id)
       if (current && current.name === account.name && current.skinUrl === account.skinUrl) send('launcher:skinUpdated', { accountId: account.id, skin })
-    })
+    }, account => offlineSkins.activeImage(account))
     const accountCapes = new AccountCapes(accountService, join(store.dataPath, 'cape-cache'))
+    const popularCapes = new PopularCapes(join(store.dataPath, 'cape-cache', 'popular'))
+    const capeLibrary = new CapeLibrary(join(store.dataPath, 'offline-capes'))
+    // Offline accounts show the public capes of their name plus the official ones.
+    const offlineCapeList = async (account: GameAccount) => {
+      const [own, popular] = await Promise.all([accountCapes.get(account).catch(() => []), popularCapes.list().catch(() => [])])
+      const seen = new Set<string>()
+      return [...own, ...capeLibrary.list(account), ...popular].filter(cape => !seen.has(cape.image) && !!seen.add(cape.image))
+    }
     let signingIn = false
     const library = new LibraryService(store)
     const servers = new ProfileServers(store)
@@ -236,6 +249,41 @@ else {
         if (versionId) discord.setPlaying(versionId)
       } else if (!game.getRunningInstances().length && (activity.kind === 'idle' || activity.kind === 'error')) discord.clearPlaying()
     }, instances => { downloads.setPlaying(instances.length > 0); send('launcher:instances', instances); if (instances.length) discord.setPlaying(instances[0].versionId); else discord.clearPlaying() }, () => send('launcher:state', store.get()), quitAfterTransfers, change => send('launcher:gameLog', change), target => send('launcher:consoleRequest', target))
+    // The loopback session server lets the game show the chosen skin and cape for offline players.
+    const skinServer = new SkinServer()
+    const injector = new InjectorAgent(join(store.dataPath, 'runtime', 'authlib'))
+    app.on('before-quit', () => skinServer.close())
+    const dataUrlBytes = (value: string | null) => value ? Buffer.from(value.slice(value.indexOf(',') + 1), 'base64') : undefined
+    const isSlimSkin = (bytes: Buffer) => {
+      try {
+        const image = nativeImage.createFromBuffer(bytes), { width, height } = image.getSize()
+        if (width !== 64 || height !== 64) return false
+        const bitmap = image.toBitmap()
+        for (let y = 20; y < 32; y++) for (let x = 54; x < 56; x++) if (bitmap[(y * 64 + x) * 4 + 3] !== 0) return false
+        return true
+      } catch { return false }
+    }
+    const offlineAppearance = async (account: GameAccount): Promise<string[]> => {
+      const [agent, skinBytes, capeList] = await Promise.all([
+        injector.ensure(),
+        accountSkins.get(account).then(dataUrlBytes).catch(() => undefined),
+        offlineCapeList(account).catch(() => [])
+      ])
+      const chosen = offlineSkins.cape(account)
+      const cape = chosen === 'none' ? undefined : dataUrlBytes((chosen ? capeList.find(item => item.id === chosen) : capeList.find(item => item.active))?.image ?? null)
+      if (!agent || (!skinBytes && !cape)) return []
+      const root = await skinServer.start()
+      skinServer.set({ id: account.id, name: account.name, ...(skinBytes && { skin: { bytes: skinBytes, slim: isSlimSkin(skinBytes) } }), ...(cape && { cape }) })
+      return [`-javaagent:${agent}=${root}`, '-Dauthlibinjector.noLogFile']
+    }
+    game.prepareOfflineSkin = async (account, gamePath, version, writeFiles) => {
+      let args: string[] = []
+      if (account.kind === 'offline') {
+        args = await Promise.race([offlineAppearance(account), new Promise<string[]>(resolve => setTimeout(() => resolve([]), 15000))]).catch(() => [])
+      }
+      if (writeFiles) offlineSkins.prepareGame(account, gamePath, version, args.length > 0)
+      return args
+    }
     app.on('before-quit', () => game.flushPlaytime())
     keepForGames = () => game.getRunningInstances().length > 0
     const modpacks = new ModpackService(store, game, activity => { downloads.activity(activity); send('launcher:activity', activity) })
@@ -458,6 +506,8 @@ else {
       const current = profile.id ? store.get().profiles.find(item => item.id === profile.id) : undefined
       return changed(store.saveProfile(current?.modpack ? profile : { ...profile, modLoader: undefined, modLoaderVersion: undefined, ...game.profileVersion(profile.modLoaderVersion ?? profile.versionId) }))
     })
+    handle('launcher:get-account-profiles', (accountId: string) => profilePackages.profilesOf(String(accountId)))
+    handle('launcher:import-profile-from-account', (id: string) => queue('Profil içe aktarma', async () => { const result = await profilePackages.importFromAccount(String(id)); changed(result.state); return result }, String(id)))
     handle('launcher:clone-profile', (id: string) => queue('Profil klonlama', async () => { const result = await profilePackages.clone(id); changed(result.state); return result }, id))
     handle('launcher:export-profile', async (id: string) => {
       const profile = store.get().profiles.find(item => item.id === id)
@@ -524,8 +574,69 @@ else {
       const account = store.get().accounts.find(a => a.id === id)
       if (!account) throw new Error('Hesap bulunamadı.')
       if (account.kind !== 'offline') await accountService.signOut(account)
-      return changed(store.removeAccount(id))
+      const result = changed(store.removeAccount(id))
+      if (account.kind === 'offline') { offlineSkins.purge(account); capeLibrary.purge(account) }
+      return result
     })
+    // Copies the public capes of a Minecraft name into an offline account's library.
+    const addPublicCapes = async (account: GameAccount, name: string): Promise<string[]> => {
+      const found = await accountCapes.get({ id: '', name, homeAccountId: '', kind: 'offline' })
+      return capeLibrary.add(account, found.map(cape => ({ bytes: Buffer.from(cape.image.slice('data:image/png;base64,'.length), 'base64'), name: `${name} · ${cape.source === 'optifine' ? 'OptiFine' : 'Minecraft'}` })))
+    }
+    const offlineAccountFor = (id: string) => {
+      const account = store.get().accounts.find(item => item.id === id)
+      if (!account || account.kind !== 'offline') throw new Error('Bu özellik yalnızca çevrimdışı hesaplar için kullanılabilir.')
+      return account
+    }
+    handle('launcher:get-offline-skins', (id: string) => offlineSkins.list(offlineAccountFor(id)))
+    handle('launcher:add-offline-skin', async (id: string, source: { kind: 'file' } | { kind: 'username'; name: string }) => {
+      const account = offlineAccountFor(id)
+      if (source?.kind === 'username') {
+        const name = typeof source.name === 'string' ? source.name.trim() : ''
+        if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new Error('Oyuncu adı 3-16 karakter olmalı; yalnızca harf, rakam ve alt çizgi kullanılabilir.')
+        const bytes = await accountSkins.lookup(name)
+        if (!bytes) throw new Error('Bu oyuncu adı için skin bulunamadı.')
+        const skins = offlineSkins.add(account, bytes, name)
+        // The same player's capes join the library automatically; a failure must not undo the skin.
+        await addPublicCapes(account, name).catch(() => {})
+        return skins
+      }
+      const language = store.get().settings.language
+      const selection = await dialog.showOpenDialog(mainWindow!, { title: translate(language, 'Skin dosyası seç'), properties: ['openFile'], filters: [{ name: 'PNG', extensions: ['png'] }] })
+      if (selection.canceled || !selection.filePaths[0]) return null
+      const file = selection.filePaths[0]
+      if ((await stat(file)).size > 1_000_000) throw new Error('Geçerli bir Minecraft skin dosyası seç (64×64 veya 64×32 PNG).')
+      return offlineSkins.add(account, await readFile(file), basename(file, extname(file)))
+    })
+    handle('launcher:add-offline-cape', async (id: string, source: { kind: 'file' } | { kind: 'username'; name: string }) => {
+      const account = offlineAccountFor(id)
+      let added: string[]
+      if (source?.kind === 'username') {
+        const name = typeof source.name === 'string' ? source.name.trim() : ''
+        if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new Error('Oyuncu adı 3-16 karakter olmalı; yalnızca harf, rakam ve alt çizgi kullanılabilir.')
+        added = await addPublicCapes(account, name)
+        if (!added.length) throw new Error('Bu oyuncu için eklenecek yeni bir pelerin bulunamadı.')
+      } else {
+        const language = store.get().settings.language
+        const selection = await dialog.showOpenDialog(mainWindow!, { title: translate(language, 'Pelerin dosyası seç'), properties: ['openFile'], filters: [{ name: 'PNG', extensions: ['png'] }] })
+        if (selection.canceled || !selection.filePaths[0]) return null
+        const file = selection.filePaths[0]
+        if ((await stat(file)).size > 1_000_000) throw new Error('Geçerli bir pelerin dosyası seç (PNG, 64×32 düzeninde).')
+        added = capeLibrary.add(account, [{ bytes: await readFile(file), name: basename(file, extname(file)) }])
+        if (!added.length) throw new Error('Bu pelerin zaten ekli.')
+      }
+      return { capes: await offlineCapeList(account), added }
+    })
+    handle('launcher:remove-offline-cape', (id: string, capeId: string) => {
+      const account = offlineAccountFor(id)
+      capeLibrary.remove(account, String(capeId))
+      return offlineCapeList(account)
+    })
+    handle('launcher:get-offline-cape', (id: string) => offlineSkins.cape(offlineAccountFor(id)))
+    handle('launcher:set-offline-cape', (id: string, capeId: string) => { if (typeof capeId !== 'string' || capeId.length > 80) throw new Error('Pelerin bulunamadı.'); return offlineSkins.setCape(offlineAccountFor(id), capeId) })
+    handle('launcher:get-offline-default-skin', (id: string) => accountSkins.get(offlineAccountFor(id), true))
+    handle('launcher:select-offline-skin', (id: string, skinId: string | null) => offlineSkins.select(offlineAccountFor(id), skinId === null ? null : String(skinId)))
+    handle('launcher:remove-offline-skin', (id: string, skinId: string) => offlineSkins.remove(offlineAccountFor(id), String(skinId)))
     handle('launcher:get-account-skin', (id: string) => {
       const account = store.get().accounts.find(item => item.id === id)
       return account ? accountSkins.get(account) : null
@@ -545,12 +656,8 @@ else {
     })
     handle('launcher:get-account-capes', (id: string) => {
       const account = store.get().accounts.find(item => item.id === id)
-      return account ? accountCapes.get(account) : []
-    })
-    handle('launcher:set-account-cape', (id: string, capeId: string) => {
-      const account = store.get().accounts.find(item => item.id === id)
-      if (!account) throw new Error('Hesap bulunamadı.')
-      return accountCapes.activate(account, capeId)
+      if (!account) return []
+      return account.kind === 'offline' ? offlineCapeList(account) : accountCapes.get(account)
     })
     handle('launcher:get-mod-project', async (id: string, source?:ModProvider) => {
       const selected = provider(source)
