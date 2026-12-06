@@ -1235,3 +1235,29 @@ body .empty-state, body .library-empty, body .profile-empty, body .account-page-
 .modal-actions { justify-content: flex-end; }
 /* Stop decorative work while another app or the game has focus. */
 body.launcher-backgrounded *, body.launcher-backgrounded *::before, body.launcher-backgrounded *::after { animation-play-state: paused !important; }
+
+.profile-import-button svg:last-child { margin-left: 1px; }
+.profile-import-menu { width: 280px; }
+.profile-import-menu button { align-items: flex-start; min-height: 52px; padding: 8px 10px; }
+.profile-import-menu button svg { margin-top: 2px; flex: none; }
+.profile-import-menu button span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-import-menu button small { color: #9fb2c0; font-size: 11px; font-weight: 500; line-height: 1.35; }
+.import-profile-dialog { width: min(560px, calc(100vw - 40px)); }
+.import-account-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+.import-account-list > button, .import-source-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #46515b; border-radius: 8px; background: #26282b; color: #e2ebef; text-align: left; }
+.import-account-list > button:hover { border-color: #78b984; background: #303b33; }
+.import-account-list > button:focus-visible, .import-source-row button:focus-visible { outline: 2px solid #a1dda2; outline-offset: 2px; }
+.import-account-list > button .account-identity, .import-source-row .account-identity { flex: 1; min-width: 0; }
+.import-source-row { margin-bottom: 14px; }
+.import-source-row button { min-height: 32px; padding: 0 11px; border: 1px solid #46515b; border-radius: 6px; background: #1b2022; color: #e2ebef; font-size: 12px; font-weight: 650; }
+.import-source-row button:hover { background: #303b33; }
+.import-profile-grid { max-height: 300px; overflow-y: auto; padding: 2px; }
+.import-profile-grid .cape-card-art { height: 96px; }
+.import-profile-icon { display: grid; place-items: center; width: 56px; height: 56px; }
+.import-profile-icon > img, .import-profile-icon > svg, .import-profile-icon > .profile-loader-icon { width: 56px; height: 56px; object-fit: contain; }
+.import-profile-icon .profile-loader-icon[data-loader="none"] img { image-rendering: pixelated; }
+.import-profile-note { margin: 14px 0 0; color: #aabcc7; font-size: 12px; line-height: 1.5; }
+.import-profile-dialog .skin-capes-empty { display: flex; align-items: center; gap: 8px; }
+.offline-skin-item .cape-card-label strong { padding-right: 0; }
+.skin-capes-subheading { margin: 22px 0 12px; }
+.skin-capes-subheading h4 { margin: 0; color: #b6c9d3; font-size: 13px; font-weight: 650; }

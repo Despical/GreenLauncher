@@ -230,6 +230,8 @@ export interface LauncherApi {
   saveProfile(profile: Omit<LauncherProfile, 'id' | 'createdAt'> & { id?: string }): Promise<LauncherState>
   cloneProfile(id: string): Promise<{ state: LauncherState; profileId: string }>
   exportProfile(id: string): Promise<string | null>
+  getAccountProfiles(accountId: string): Promise<LauncherProfile[]>
+  importProfileFromAccount(id: string): Promise<{ state: LauncherState; profileId: string }>
   importProfile(path?: string): Promise<{ state: LauncherState; profileId: string } | null>
   repairProfile(id: string): Promise<LauncherState>
   chooseProfileCover(): Promise<string | null>
