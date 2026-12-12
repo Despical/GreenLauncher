@@ -15,7 +15,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { AccountService } from './auth'
 import { AccountSkins } from './account-skins'
 import { OfflineSkins } from './offline-skins'
-import { SkinServer, InjectorAgent } from './skin-server'
+import { SkinServer, InjectorAgent, ensureSkinAgent } from './skin-server'
 import { PopularCapes, CapeLibrary } from './offline-capes'
 import { AccountCapes } from './account-capes'
 import { parseShortcut, shortcutArguments } from './shortcuts'
@@ -273,8 +273,14 @@ else {
       const cape = chosen === 'none' ? undefined : dataUrlBytes((chosen ? capeList.find(item => item.id === chosen) : capeList.find(item => item.active))?.image ?? null)
       if (!agent || (!skinBytes && !cape)) return []
       const root = await skinServer.start()
-      skinServer.set({ id: account.id, name: account.name, ...(skinBytes && { skin: { bytes: skinBytes, slim: isSlimSkin(skinBytes) } }), ...(cape && { cape }) })
-      return [`-javaagent:${agent}=${root}`, '-Dauthlibinjector.noLogFile']
+      const profile = { id: account.id, name: account.name, ...(skinBytes && { skin: { bytes: skinBytes, slim: isSlimSkin(skinBytes) } }), ...(cape && { cape }) }
+      skinServer.set(profile)
+      const args = [`-javaagent:${agent}=${root}`, '-Dauthlibinjector.noLogFile']
+      // Servers in offline mode do not send textures, so the skin agent fills in the local player's own.
+      const textures = skinServer.texturesValue(profile, root)
+      const skinAgent = textures ? await ensureSkinAgent(join(store.dataPath, 'runtime', 'authlib')).catch(() => null) : null
+      if (skinAgent && textures) args.push(`-Dgreenlauncher.skin.profile=${account.id.replace(/-/g, '').toLowerCase()}`, `-Dgreenlauncher.skin.textures=${textures}`, `-javaagent:${skinAgent}`)
+      return args
     }
     game.prepareOfflineSkin = async (account, gamePath, version, writeFiles) => {
       let args: string[] = []

@@ -53,6 +53,7 @@ servers.json
 /scripts/*
 !/scripts/build_portable.mjs
 !/scripts/build_update_helper.mjs
+!/scripts/build-skin-agent.mjs
 !/scripts/check-i18n.mjs
 !/scripts/portable-manifest.cjs
 !/scripts/portable-metadata.mjs

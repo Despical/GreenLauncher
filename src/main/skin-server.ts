@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { join } from 'node:path'
+import { skinAgentJar } from './skin-agent-jar'
 
 const injectorVersion = '1.2.8'
 const injectorSha256 = '9c7f4343e6c82034958ffb48c14a2cb0c85928be7283103ce17da00c6d5a7b10'
@@ -46,14 +47,19 @@ export class SkinServer {
     return `${root}/textures/${hash}`
   }
 
-  private profileJson(profile: ServedProfile, root: string, withTextures: boolean) {
-    const base = { id: profile.id.toLowerCase(), name: profile.name }
-    if (!withTextures || (!profile.skin && !profile.cape)) return base
+  // The base64 "textures" property value of a served profile, or null when it has no skin or cape.
+  texturesValue(profile: ServedProfile, root: string): string | null {
+    if (!profile.skin && !profile.cape) return null
     const textures: Record<string, unknown> = {}
     if (profile.skin) textures.SKIN = { url: this.texture(profile.skin.bytes, root), ...(profile.skin.slim && { metadata: { model: 'slim' } }) }
     if (profile.cape) textures.CAPE = { url: this.texture(profile.cape, root) }
-    const value = Buffer.from(JSON.stringify({ timestamp: Date.now(), profileId: base.id, profileName: base.name, textures })).toString('base64')
-    return { ...base, properties: [{ name: 'textures', value }] }
+    return Buffer.from(JSON.stringify({ timestamp: Date.now(), profileId: profile.id.toLowerCase(), profileName: profile.name, textures })).toString('base64')
+  }
+
+  private profileJson(profile: ServedProfile, root: string, withTextures: boolean) {
+    const base = { id: profile.id.toLowerCase(), name: profile.name }
+    const value = withTextures ? this.texturesValue(profile, root) : null
+    return value ? { ...base, properties: [{ name: 'textures', value }] } : base
   }
 
   private async body(request: IncomingMessage): Promise<string> {
@@ -131,4 +137,18 @@ export class InjectorAgent {
     }
     return null
   }
+}
+
+// Writes the launcher's own skin agent (src/agent) next to authlib-injector. Offline-mode servers send
+// profiles without textures and newer clients then fall back to a default skin; the agent supplies the
+// local player's textures in that case. The file name carries its checksum, so it is rewritten on change.
+export async function ensureSkinAgent(directory: string): Promise<string> {
+  const bytes = Buffer.from(skinAgentJar, 'base64')
+  const file = join(directory, `green-skin-agent-${sha256(bytes).slice(0, 16)}.jar`)
+  try { if (existsSync(file) && sha256(await readFile(file)) === sha256(bytes)) return file } catch { /* Write again. */ }
+  await mkdir(directory, { recursive: true })
+  await writeFile(`${file}.tmp`, bytes)
+  await rm(file, { force: true })
+  await rename(`${file}.tmp`, file)
+  return file
 }
