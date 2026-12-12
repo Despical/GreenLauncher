@@ -78,6 +78,10 @@ const v015Sections = [
   ] }
 ]
 
+const v0201Changes = [
+  'Çevrimdışı hesaplarda seçtiğin skin ve pelerin artık çevrimdışı modda çalışan sunucularda da görünür.'
+]
+
 const v0200Changes = [
   'Çevrimdışı hesaplar için “Skinlerim” sekmesi eklendi; skinleri dosyadan veya oyuncu adından ekleyip geçmişten seçebilir ve silebilirsin.',
   'Seçtiğin skin ve pelerin oyunda da görünür; “Pelerinsiz” seçiliyse pelerin gösterilmez. İlk kullanımda küçük bir yardımcı dosya indirilir.',
@@ -131,6 +135,7 @@ const v019Sections = [
 ]
 
 const releases: ReleaseNotes[] = [
+  { version: '0.20.1', date: '2026-12-12', title: 'Skinin sunucularda da seninle', intro: 'Çevrimdışı skin ve pelerin artık sunucularda da görünür.', changes: v0201Changes, sections: [{ title: 'Düzeltmeler', changes: v0201Changes }] },
   { version: '0.20.0', date: '2026-12-06', title: 'Çevrimdışı hesaplara skin ve pelerin', intro: 'Skin geçmişi, pelerin kütüphanesi ve oyunda görünen görünüm.', changes: v0200Changes, sections: [{ title: 'Yeni özellikler', changes: v0200Changes }] },
   { version: '0.19.5', date: '2026-11-09', title: 'İstemcini değiştir, kısayolunu tanı', intro: 'Profilden JAR değiştirme ve profil ikonlu masaüstü kısayolları.', changes: v0195Changes, sections: [{ title: 'Yeni özellikler', changes: v0195Changes }] },
   { version: '0.19.4', date: '2026-11-09', title: 'Profil klasörüne hızlı erişim', intro: 'Profil klasörünü doğrudan açma ve güncel kitaplıklar.', changes: v0194Changes, sections: [{ title: 'Arayüz ve performans', changes: v0194Changes }] },
