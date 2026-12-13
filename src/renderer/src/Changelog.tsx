@@ -78,6 +78,11 @@ const v015Sections = [
   ] }
 ]
 
+const v0210Changes = [
+  'Çevrimdışı hesabının skin ve pelerinini artık Green Launcher kullanan arkadaşların da görür. Çevrimdışı modda çalışan sunucularda (Minecraft 1.20.2 ve üstü) diğer Green Launcher oyuncularının skin ve pelerinleri de sana görünür.',
+  'Ayarlar > Launcher bölümüne “Çevrimdışı skin paylaşımı” seçeneği eklendi. Varsayılan olarak açıktır; kapatırsan skin ve pelerinin paylaşımdan kaldırılır. Sunucunun kendi gönderdiği skinler her zaman önceliklidir.'
+]
+
 const v0201Changes = [
   'Çevrimdışı hesaplarda seçtiğin skin ve pelerin artık çevrimdışı modda çalışan sunucularda da görünür.'
 ]
@@ -135,6 +140,7 @@ const v019Sections = [
 ]
 
 const releases: ReleaseNotes[] = [
+  { version: '0.21.0', date: '2026-12-13', title: 'Skinin artık arkadaşlarında da', intro: 'Green Launcher kullanan oyuncular çevrimdışı skin ve pelerinlerini birbirlerinde görür.', changes: v0210Changes, sections: [{ title: 'Yeni özellikler', changes: v0210Changes }] },
   { version: '0.20.1', date: '2026-12-12', title: 'Skinin sunucularda da seninle', intro: 'Çevrimdışı skin ve pelerin artık sunucularda da görünür.', changes: v0201Changes, sections: [{ title: 'Düzeltmeler', changes: v0201Changes }] },
   { version: '0.20.0', date: '2026-12-06', title: 'Çevrimdışı hesaplara skin ve pelerin', intro: 'Skin geçmişi, pelerin kütüphanesi ve oyunda görünen görünüm.', changes: v0200Changes, sections: [{ title: 'Yeni özellikler', changes: v0200Changes }] },
   { version: '0.19.5', date: '2026-11-09', title: 'İstemcini değiştir, kısayolunu tanı', intro: 'Profilden JAR değiştirme ve profil ikonlu masaüstü kısayolları.', changes: v0195Changes, sections: [{ title: 'Yeni özellikler', changes: v0195Changes }] },
