@@ -26,6 +26,7 @@ function defaultSettings(): LauncherSettings {
     animateHero: true,
     ...normalizeHeroSettings({}),
     discordPresence: true,
+    shareOfflineSkin: true,
     minimizeToTray: false,
     downloadSpeedLimitKiB: 0,
     pauseDownloadsWhilePlaying: false,
@@ -163,6 +164,7 @@ export class LauncherStore {
     if (typeof changes.animateHero === 'boolean') settings.animateHero = changes.animateHero
     Object.assign(settings, normalizeHeroSettings({ ...settings, ...changes }))
     if (typeof changes.discordPresence === 'boolean') settings.discordPresence = changes.discordPresence
+    if (typeof changes.shareOfflineSkin === 'boolean') settings.shareOfflineSkin = changes.shareOfflineSkin
     if (typeof changes.minimizeToTray === 'boolean') settings.minimizeToTray = changes.minimizeToTray
     if (changes.downloadSpeedLimitKiB !== undefined) settings.downloadSpeedLimitKiB = bounded(changes.downloadSpeedLimitKiB, settings.downloadSpeedLimitKiB ?? 0, 0, 102400)
     if (changes.downloadConcurrency !== undefined) settings.downloadConcurrency = bounded(changes.downloadConcurrency, settings.downloadConcurrency ?? 6, 1, 12)

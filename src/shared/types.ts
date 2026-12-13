@@ -81,6 +81,7 @@ export interface LauncherSettings {
   heroBackgroundOrder?: string[]
   disabledHeroBackgrounds?: Array<'overworld' | 'nether' | 'end'>
   discordPresence: boolean
+  shareOfflineSkin?: boolean
   minimizeToTray: boolean
   downloadSpeedLimitKiB?: number
   pauseDownloadsWhilePlaying?: boolean

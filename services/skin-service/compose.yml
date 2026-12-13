@@ -1,0 +1,32 @@
+name: greenlauncher-skins
+
+services:
+  skins:
+    build: .
+    image: greenlauncher-skins:local
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    volumes:
+      - skins-data:/data
+    networks:
+      edge:
+        aliases: [greenlauncher-skins]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
+    name: plugins-hub-edge
+
+volumes:
+  skins-data:

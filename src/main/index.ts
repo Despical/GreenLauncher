@@ -16,6 +16,7 @@ import { AccountService } from './auth'
 import { AccountSkins } from './account-skins'
 import { OfflineSkins } from './offline-skins'
 import { SkinServer, InjectorAgent, ensureSkinAgent } from './skin-server'
+import { SharedSkins } from './shared-skins'
 import { PopularCapes, CapeLibrary } from './offline-capes'
 import { AccountCapes } from './account-capes'
 import { parseShortcut, shortcutArguments } from './shortcuts'
@@ -250,7 +251,9 @@ else {
       } else if (!game.getRunningInstances().length && (activity.kind === 'idle' || activity.kind === 'error')) discord.clearPlaying()
     }, instances => { downloads.setPlaying(instances.length > 0); send('launcher:instances', instances); if (instances.length) discord.setPlaying(instances[0].versionId); else discord.clearPlaying() }, () => send('launcher:state', store.get()), quitAfterTransfers, change => send('launcher:gameLog', change), target => send('launcher:consoleRequest', target))
     // The loopback session server lets the game show the chosen skin and cape for offline players.
-    const skinServer = new SkinServer()
+    // Offline accounts share their appearance with other Green Launcher players through the skin service.
+    const sharedSkins = new SharedSkins(join(store.dataPath, 'shared-skins'))
+    const skinServer = new SkinServer(sharedSkins)
     const injector = new InjectorAgent(join(store.dataPath, 'runtime', 'authlib'))
     app.on('before-quit', () => skinServer.close())
     const dataUrlBytes = (value: string | null) => value ? Buffer.from(value.slice(value.indexOf(',') + 1), 'base64') : undefined
@@ -271,15 +274,23 @@ else {
       ])
       const chosen = offlineSkins.cape(account)
       const cape = chosen === 'none' ? undefined : dataUrlBytes((chosen ? capeList.find(item => item.id === chosen) : capeList.find(item => item.active))?.image ?? null)
-      if (!agent || (!skinBytes && !cape)) return []
-      const root = await skinServer.start()
       const profile = { id: account.id, name: account.name, ...(skinBytes && { skin: { bytes: skinBytes, slim: isSlimSkin(skinBytes) } }), ...(cape && { cape }) }
+      // Publishing runs beside the launch and never delays or blocks it.
+      void sharedSkins.publish(profile, store.get().settings.shareOfflineSkin !== false).then(result => {
+        if (result === 'taken') logs.record('Skin', `"${account.name}" adı skin servisinde başka bir Green Launcher kullanıcısına ait; skin'in paylaşılamadı.`)
+      })
+      if (!agent) return []
+      const root = await skinServer.start()
       skinServer.set(profile)
       const args = [`-javaagent:${agent}=${root}`, '-Dauthlibinjector.noLogFile']
-      // Servers in offline mode do not send textures, so the skin agent fills in the local player's own.
+      // Servers in offline mode do not send textures, so the skin agent fills in the local player's own
+      // and asks the loopback server for other Green Launcher players' shared ones.
       const textures = skinServer.texturesValue(profile, root)
-      const skinAgent = textures ? await ensureSkinAgent(join(store.dataPath, 'runtime', 'authlib')).catch(() => null) : null
-      if (skinAgent && textures) args.push(`-Dgreenlauncher.skin.profile=${account.id.replace(/-/g, '').toLowerCase()}`, `-Dgreenlauncher.skin.textures=${textures}`, `-javaagent:${skinAgent}`)
+      const skinAgent = await ensureSkinAgent(join(store.dataPath, 'runtime', 'authlib')).catch(() => null)
+      if (skinAgent) {
+        if (textures) args.push(`-Dgreenlauncher.skin.profile=${account.id.replace(/-/g, '').toLowerCase()}`, `-Dgreenlauncher.skin.textures=${textures}`)
+        args.push(`-Dgreenlauncher.skin.lookup=${root}`, `-javaagent:${skinAgent}`)
+      }
       return args
     }
     game.prepareOfflineSkin = async (account, gamePath, version, writeFiles) => {

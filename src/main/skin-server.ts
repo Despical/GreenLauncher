@@ -13,12 +13,17 @@ const injectorUrls = [
 ]
 
 export interface ServedProfile { id: string; name: string; skin?: { bytes: Buffer; slim: boolean }; cape?: Buffer }
+// Looks up other Green Launcher players' shared appearance (see shared-skins.ts).
+export interface RemoteProfiles { lookupName(name: string): Promise<ServedProfile | null>; lookupId(id: string): Promise<ServedProfile | null> }
 
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex')
 
-// A minimal Yggdrasil-compatible session server that only serves the appearance of the
-// launcher's own offline players. It listens on the loopback interface exclusively.
+// A minimal Yggdrasil-compatible session server that serves the appearance of the launcher's own
+// offline players and, through the shared skin service, of other Green Launcher players. It listens
+// on the loopback interface exclusively, so the game only ever loads textures from 127.0.0.1.
 export class SkinServer {
+  constructor(private readonly remote: RemoteProfiles | null = null) {}
+
   private server: Server | null = null
   private starting: Promise<string> | null = null
   private readonly profiles = new Map<string, ServedProfile>()
@@ -48,12 +53,12 @@ export class SkinServer {
   }
 
   // The base64 "textures" property value of a served profile, or null when it has no skin or cape.
-  texturesValue(profile: ServedProfile, root: string): string | null {
+  texturesValue(profile: ServedProfile, root: string, profileId = profile.id): string | null {
     if (!profile.skin && !profile.cape) return null
     const textures: Record<string, unknown> = {}
     if (profile.skin) textures.SKIN = { url: this.texture(profile.skin.bytes, root), ...(profile.skin.slim && { metadata: { model: 'slim' } }) }
     if (profile.cape) textures.CAPE = { url: this.texture(profile.cape, root) }
-    return Buffer.from(JSON.stringify({ timestamp: Date.now(), profileId: profile.id.toLowerCase(), profileName: profile.name, textures })).toString('base64')
+    return Buffer.from(JSON.stringify({ timestamp: Date.now(), profileId: profileId.replace(/-/g, '').toLowerCase(), profileName: profile.name, textures })).toString('base64')
   }
 
   private profileJson(profile: ServedProfile, root: string, withTextures: boolean) {
@@ -87,10 +92,18 @@ export class SkinServer {
         const profile = /^\/sessionserver\/session\/minecraft\/profile\/([0-9a-fA-F-]{32,36})$/.exec(path)
         const lookup = /^\/api\/users\/profiles\/minecraft\/([A-Za-z0-9_]{1,16})$/.exec(path)
         const texture = /^\/textures\/([0-9a-f]{64})$/.exec(path)
+        const shared = /^\/greenlauncher\/textures\/([A-Za-z0-9_]{1,16})\/([0-9a-fA-F-]{32,36})$/.exec(path)
         if (path === '/') json(200, { meta: { serverName: 'Green Launcher', implementationName: 'green-launcher', implementationVersion: '1' }, skinDomains: ['127.0.0.1'] })
         else if (profile) {
-          const found = this.profiles.get(profile[1].replace(/-/g, '').toLowerCase())
+          const id = profile[1].replace(/-/g, '').toLowerCase()
+          const found = this.profiles.get(id) ?? await this.remote?.lookupId(id)
           if (found) json(200, this.profileJson(found, root, true)); else json(204)
+        } else if (shared) {
+          // The skin agent asks for players whose profile came without textures (offline-mode servers).
+          const id = shared[2].replace(/-/g, '').toLowerCase()
+          const found = this.profiles.get(id) ?? await this.remote?.lookupName(shared[1])
+          const value = found ? this.texturesValue(found, root, id) : null
+          if (value) { response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); response.end(value) } else json(204)
         } else if (lookup) {
           const found = [...this.profiles.values()].find(item => item.name.toLowerCase() === lookup[1].toLowerCase())
           if (found) json(200, this.profileJson(found, root, false)); else json(204)
