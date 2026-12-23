@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@xhayper/discord-rpc": "1.5.1",
-    "@xmcl/core": "^2.17.1",
+    "@xmcl/core": "^2.17.2",
     "@xmcl/installer": "^6.3.4",
     "@xmcl/user": "^4.4.2",
     "electron-updater": "6.8.11",
@@ -37,7 +37,7 @@
     "@types/yauzl": "2.10.3",
     "@types/yazl": "^3.3.1",
     "@vitejs/plugin-react": "^4.7.0",
-    "electron": "^44.12.2",
+    "electron": "^44.13.3",
     "electron-builder": "^26.18.0",
     "electron-vite": "^5.0.0",
     "lucide-react": "^0.577.0",
