@@ -20,8 +20,8 @@ importers:
         specifier: 1.5.1
         version: 1.5.1
       '@xmcl/core':
-        specifier: ^2.17.1
-        version: 2.17.1(yauzl@2.10.0)
+        specifier: ^2.17.2
+        version: 2.17.2(yauzl@2.10.0)
       '@xmcl/installer':
         specifier: ^6.3.4
         version: 6.3.4(patch_hash=a027fb694654f0ac6f1e9e1f5927eb6438fb053f2d24b1c105193ba65e84da83)(yauzl@2.10.0)
@@ -75,8 +75,8 @@ importers:
         specifier: ^4.7.0
         version: 4.7.0(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0))
       electron:
-        specifier: ^44.12.2
-        version: 44.12.2
+        specifier: ^44.13.3
+        version: 44.13.3
       electron-builder:
         specifier: ^26.18.0
         version: 26.18.0(electron-builder-squirrel-windows@26.15.3)
@@ -244,8 +244,8 @@ packages:
     resolution: {integrity: sha512-F+nKc0xW+kVbBRhFzaMgPy3KwmuNTYX1fx6+FxxoSnNgwYX6LD7AKBTWkU0MQ6IBoe7dz069CNkR673sPAgkCQ==}
     engines: {node: '>=14'}
 
-  '@electron/get@5.1.0':
-    resolution: {integrity: sha512-3kSBtG8ObcTVfXanm5vVJ6UnBLEVmVsRk1M+vGqCuMBV+XLCbJYuWQful+yIy0GQDsSlK0kHEriEHn7SPk4EnA==}
+  '@electron/get@5.1.1':
+    resolution: {integrity: sha512-OC6XSVNXlxkG03eeyr24PwAn+omERyFlZVrUPkmtpgcqmF2WKdR3/Z7kNQG7r//wUNYVw34VtECQfFq2/vwTjg==}
     engines: {node: '>=22.12.0'}
 
   '@electron/notarize@2.5.0':
@@ -621,8 +621,8 @@ packages:
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
 
-  '@noble/hashes@2.5.0':
-    resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
     engines: {node: '>= 20.19.0'}
 
   '@peculiar/asn1-schema@2.11.0':
@@ -893,8 +893,8 @@ packages:
     resolution: {integrity: sha512-7vCVgm1E1IZ2cujiitFk9550Vgu2XAOn1ff90di638fMmTK0XkFMXKsSR/nGZmYKt+XiTMI/0B3TvreqbVjOug==}
     engines: {node: '>=16'}
 
-  '@xmcl/core@2.17.1':
-    resolution: {integrity: sha512-hTYAmci68i2KLeCIed6XMD1ZrqSOkLwM1C9EFbMYVgHmLj7BD3LeIA6gnFYLAYgEXA9zgo1HxxRw1HIk4wMiNg==}
+  '@xmcl/core@2.17.2':
+    resolution: {integrity: sha512-YssCliJLSX4sPsL7MpG6qk+YB88wZPYpUqNFvxubTa6S2P1Y4oKDe8O3IzhnEz6lbQ/Xf39VaR60kVG4TGK2Kw==}
     engines: {node: '>=20'}
 
   '@xmcl/file-transfer@2.1.3':
@@ -1312,8 +1312,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@44.12.2:
-    resolution: {integrity: sha512-jm3jhc6R4Nwi7Cae9V/8BfkDpt62PiwYyWlPSN10mPRp7u+xWSlPcddsYsMT0mGl7GbdlJHfVROo+Vr839132A==}
+  electron@44.13.3:
+    resolution: {integrity: sha512-VFCku/rEz2AcJHoHpN0uFPrgP73fYndX8QlDyG+EDJ/9i2Bv0sUHMmkEwgcbfjKgB6cmaKmXiP9ozX/HEHflNg==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -2469,7 +2469,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@electron/get@5.1.0':
+  '@electron/get@5.1.1':
     dependencies:
       debug: 4.4.3
       env-paths: 3.0.0
@@ -2733,7 +2733,7 @@ snapshots:
 
   '@noble/hashes@1.8.0': {}
 
-  '@noble/hashes@2.5.0': {}
+  '@noble/hashes@2.5.1': {}
 
   '@peculiar/asn1-schema@2.11.0':
     dependencies:
@@ -2968,7 +2968,7 @@ snapshots:
 
   '@xmcl/asm@1.0.1': {}
 
-  '@xmcl/core@2.17.1(yauzl@2.10.0)':
+  '@xmcl/core@2.17.2(yauzl@2.10.0)':
     dependencies:
       '@xmcl/unzip': 2.1.2(yauzl@2.10.0)
     transitivePeerDependencies:
@@ -2985,7 +2985,7 @@ snapshots:
   '@xmcl/installer@6.3.4(patch_hash=a027fb694654f0ac6f1e9e1f5927eb6438fb053f2d24b1c105193ba65e84da83)(yauzl@2.10.0)':
     dependencies:
       '@xmcl/asm': 1.0.1
-      '@xmcl/core': 2.17.1(yauzl@2.10.0)
+      '@xmcl/core': 2.17.2(yauzl@2.10.0)
       '@xmcl/file-transfer': 2.1.3
       '@xmcl/forge-site-parser': 2.0.9
       '@xmcl/unzip': 2.1.2(yauzl@2.10.0)
@@ -3054,7 +3054,7 @@ snapshots:
       '@electron/rebuild': 4.2.1
       '@electron/universal': 2.0.3
       '@malept/flatpak-bundler': 0.4.0
-      '@noble/hashes': 2.5.0
+      '@noble/hashes': 2.5.1
       '@peculiar/webcrypto': 1.7.2
       '@types/fs-extra': 9.0.13
       ajv: 8.20.0
@@ -3553,10 +3553,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@44.12.2:
+  electron@44.13.3:
     dependencies:
       '@electron-internal/extract-zip': 1.0.11
-      '@electron/get': 5.1.0
+      '@electron/get': 5.1.1
       '@types/node': 24.19.5
     transitivePeerDependencies:
       - supports-color
