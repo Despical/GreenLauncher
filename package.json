@@ -21,7 +21,7 @@
     "@xmcl/installer": "^6.3.4",
     "@xmcl/user": "^4.4.2",
     "electron-updater": "6.8.11",
-    "prismarine-nbt": "2.8.0",
+    "prismarine-nbt": "2.10.0",
     "yauzl": "2.10.0",
     "yazl": "^3.3.1"
   },
